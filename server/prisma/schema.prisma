@@ -1,0 +1,189 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OpportunityPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum OpportunityStatus {
+  IDENTIFIED
+  EVALUATING
+  PLANNED
+  ARCHIVED
+}
+
+model Industry {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  description  String?
+  isSampleData Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  competitors   Competitor[]
+  researchNotes ResearchNote[]
+  opportunities Opportunity[]
+
+  @@index([isSampleData])
+}
+
+model ServiceCategory {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  description  String?
+  isSampleData Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  competitors   CompetitorService[]
+  researchNotes ResearchNote[]
+
+  @@index([isSampleData])
+}
+
+model Technology {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  category     String?
+  isSampleData Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  competitors CompetitorTechnology[]
+
+  @@index([isSampleData])
+}
+
+model TrendTag {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  description  String?
+  isSampleData Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  researchNotes ResearchNote[]
+
+  @@index([isSampleData])
+}
+
+model Competitor {
+  id              String    @id @default(uuid())
+  name            String
+  websiteUrl      String
+  industryId      String
+  location        String
+  description     String
+  pageTitle       String?
+  metaDescription String?
+  lastExtractedAt DateTime?
+  isSampleData    Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  industry      Industry               @relation(fields: [industryId], references: [id], onDelete: Restrict)
+  services      CompetitorService[]
+  technologies  CompetitorTechnology[]
+  researchNotes ResearchNote[]
+
+  @@index([name])
+  @@index([industryId])
+  @@index([isSampleData])
+}
+
+model CompetitorService {
+  competitorId      String
+  serviceCategoryId String
+  notes             String?
+  tier              String?
+  createdAt         DateTime @default(now())
+
+  competitor      Competitor      @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  serviceCategory ServiceCategory @relation(fields: [serviceCategoryId], references: [id], onDelete: Cascade)
+
+  @@id([competitorId, serviceCategoryId])
+  @@index([serviceCategoryId])
+}
+
+model CompetitorTechnology {
+  competitorId String
+  technologyId String
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  competitor Competitor @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  technology Technology @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+
+  @@id([competitorId, technologyId])
+  @@index([technologyId])
+}
+
+model ResearchNote {
+  id                String   @id @default(uuid())
+  title             String
+  findings          String
+  observations      String
+  sourceUrl         String
+  researchDate      DateTime
+  competitorId      String?
+  industryId        String?
+  serviceCategoryId String?
+  trendTagId        String?
+  isSampleData      Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  competitor      Competitor?               @relation(fields: [competitorId], references: [id], onDelete: SetNull)
+  industry        Industry?                 @relation(fields: [industryId], references: [id], onDelete: SetNull)
+  serviceCategory ServiceCategory?          @relation(fields: [serviceCategoryId], references: [id], onDelete: SetNull)
+  trendTag        TrendTag?                 @relation(fields: [trendTagId], references: [id], onDelete: SetNull)
+  opportunities   OpportunityResearchNote[]
+
+  @@index([researchDate])
+  @@index([competitorId])
+  @@index([industryId])
+  @@index([serviceCategoryId])
+  @@index([trendTagId])
+  @@index([isSampleData])
+}
+
+model Opportunity {
+  id              String              @id @default(uuid())
+  title           String
+  marketGap       String
+  proposedService String
+  priority        OpportunityPriority @default(MEDIUM)
+  status          OpportunityStatus   @default(IDENTIFIED)
+  industryId      String?
+  isSampleData    Boolean             @default(false)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  industry        Industry?                 @relation(fields: [industryId], references: [id], onDelete: SetNull)
+  supportingNotes OpportunityResearchNote[]
+
+  @@index([priority])
+  @@index([status])
+  @@index([industryId])
+  @@index([isSampleData])
+}
+
+model OpportunityResearchNote {
+  opportunityId  String
+  researchNoteId String
+  createdAt      DateTime @default(now())
+
+  opportunity  Opportunity  @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  researchNote ResearchNote @relation(fields: [researchNoteId], references: [id], onDelete: Cascade)
+
+  @@id([opportunityId, researchNoteId])
+  @@index([researchNoteId])
+}

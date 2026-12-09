@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Build outputs
+server/dist/
+client/dist/
+
+# Environment files
+.env
+server/.env
+client/.env
+*.local
+
+# Local sandbox postgres data
+.pgdata/
+
+# Logs & OS
+*.log
+.DS_Store
