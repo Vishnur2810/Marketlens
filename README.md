@@ -2,6 +2,21 @@
 
 MarketLens is a competitor and market research tool for BASIXERA TECH. It stores competitors, services, technologies, research notes, and opportunities in PostgreSQL through Prisma. Every chart, metric, comparison matrix, filtered list, and CSV or PDF export comes from live database queries.
 
+## Interface Preview
+
+### Dashboard (Light Mode)
+![MarketLens Dashboard Light](docs/screenshots/dashboard-light.png)
+
+### Dashboard (Umber Mode)
+![MarketLens Dashboard Umber](docs/screenshots/dashboard-umber.png)
+
+### Dashboard (Obsidian Dark Mode)
+![MarketLens Dashboard Dark](docs/screenshots/dashboard-dark.png)
+
+### Competitor Profile & Categories (Dark Mode)
+![Competitor Detail](docs/screenshots/competitor-detail-dark.png)
+![Categories & Trends](docs/screenshots/categories-dark.png)
+
 ## Features
 
 - Competitor profiles (`/competitors`, `/competitors/:id`). Create, edit, and delete competitors. Filter by keyword, industry, service category, technology, and data source on the backend with URL query sync and server pagination.
