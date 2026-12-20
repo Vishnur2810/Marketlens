@@ -70,11 +70,8 @@ npm install
 npx prisma generate
 npx prisma migrate dev
 
-# Load five verified real companies and analyze their websites:
-npm run seed:real
-
-# Or load labeled sample data instead:
-# npx prisma db seed
+# Load labeled internship examples into a dedicated demo database
+npm run prisma:seed
 
 npm run dev
 ```
@@ -139,3 +136,15 @@ npm run test:all
 2. Select Vite as the framework preset (`npm run build`, output directory `dist`).
 3. Set `VITE_API_BASE_URL` to your Render backend URL, such as `https://marketlens-api.onrender.com`.
 4. `client/vercel.json` rewrites all routes to `index.html` so direct links to `/dashboard`, `/competitors/:id`, and `/compare` load properly.
+
+## Online assignment 03 walkthrough
+
+Use a dedicated demo database. Reseeding replaces sample records. Run the integration tests only on a disposable database.
+
+1. Open the dashboard and note the competitor count. Add a fictional company and select its industry, services and technologies. Refresh to show persistence.
+2. Preview metadata from https://example.org and show the validation message for an invalid URL.
+3. Compare two sample companies. Point out one shared service or difference in technology coverage.
+4. Save a dated research note with a source link. Create an opportunity linked to it and reopen the opportunity to show its evidence.
+5. Filter the research by date, select a subset and compare the downloaded CSV with the selection.
+
+The database links opportunities to supporting notes so reviewers can trace each proposal to its evidence. Metadata extraction is separate from manual entry so a blocked website need not prevent research.

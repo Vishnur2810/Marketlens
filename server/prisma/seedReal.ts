@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { PrismaClient, OpportunityPriority, OpportunityStatus } from '@prisma/client';
 import { analyzeRealCompanyWebsite } from '../src/services/companyAnalyzer';
 

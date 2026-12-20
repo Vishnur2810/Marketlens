@@ -136,3 +136,26 @@ test('Report preview, CSV export, and PDF export strictly reflect selected DB re
   const pdfBuf = Buffer.from(await pdfRes.arrayBuffer());
   assert.ok(pdfBuf.subarray(0, 5).toString('ascii').startsWith('%PDF-'));
 });
+
+test('an opportunity retains its supporting research after reload', async () => {
+  const note = await prisma.researchNote.findFirstOrThrow();
+  const url = baseUrl + '/opportunities';
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      title: 'Accessibility audit',
+      marketGap: 'Small retailers lack checkout accessibility testing.',
+      proposedService: 'Offer a checkout accessibility review.',
+      supportingNoteIds: [note.id],
+    }),
+  });
+  assert.equal(response.status, 201);
+  const { id } = await response.json();
+  try {
+    const saved = await (await fetch(url + '/' + id)).json();
+    assert.equal(saved.supportingNotes[0].researchNote.id, note.id);
+  } finally {
+    await prisma.opportunity.delete({ where: { id } });
+  }
+});
